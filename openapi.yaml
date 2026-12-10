@@ -1,0 +1,332 @@
+openapi: 3.0.3
+info:
+  title: Library API
+  version: 1.0.0
+  description: BED411 номын сангийн API
+servers:
+  - url: http://localhost:3000
+
+tags:
+  - name: Books
+    description: Номтой холбоотой endpoint-ууд
+  - name: Authors
+    description: Зохиолчтой холбоотой endpoint-ууд
+
+paths:
+  /books:
+    get:
+      tags: [Books]
+      summary: Номын жагсаалт
+      parameters:
+        - name: page
+          in: query
+          description: Хэд дэх хуудас
+          schema: { type: integer, default: 1, minimum: 1 }
+        - name: limit
+          in: query
+          description: Нэг хуудсанд хэдэн ном
+          schema: { type: integer, default: 10, minimum: 1, maximum: 50 }
+        - name: sort
+          in: query
+          description: Аль талбараар эрэмбэлэх
+          schema:
+            type: string
+            enum: [title, price, createdAt]
+            default: createdAt
+        - name: order
+          in: query
+          description: Өсөх эсвэл буурах
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+        - name: q
+          in: query
+          description: Номын нэрээр хайх
+          schema: { type: string }
+        - name: authorId
+          in: query
+          description: Зохиолчоор шүүх
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Номын жагсаалт
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookList"
+        "400":
+          description: Query параметр буруу
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+    post:
+      tags: [Books]
+      summary: Ном нэмэх
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookInput"
+            example:
+              title: Node.js Advanced
+              price: 55000
+              authorId: 1
+      responses:
+        "201":
+          description: Үүссэн ном
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "400":
+          description: title, price, authorId дутуу эсвэл зохиолч олдсонгүй
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /books/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer }
+    get:
+      tags: [Books]
+      summary: Нэг ном
+      responses:
+        "200":
+          description: Олдсон ном
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "404":
+          description: Олдсонгүй
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+    patch:
+      tags: [Books]
+      summary: Ном засах
+      description: Зөвхөн илгээсэн талбарууд өөрчлөгдөнө.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookUpdate"
+            example:
+              price: 60000
+      responses:
+        "200":
+          description: Засагдсан ном
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "400":
+          description: Зохиолч олдсонгүй
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Олдсонгүй
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+    delete:
+      tags: [Books]
+      summary: Ном устгах
+      responses:
+        "204":
+          description: Устгагдсан (хариу хоосон)
+        "404":
+          description: Олдсонгүй
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /authors:
+    get:
+      tags: [Authors]
+      summary: Зохиолчдын жагсаалт
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1, minimum: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10, minimum: 1, maximum: 50 }
+        - name: q
+          in: query
+          description: Зохиолчийн нэрээр хайх
+          schema: { type: string }
+      responses:
+        "200":
+          description: Зохиолчдын жагсаалт
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthorList"
+        "400":
+          description: q буруу
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+    post:
+      tags: [Authors]
+      summary: Зохиолч нэмэх
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthorInput"
+            example:
+              name: Номин
+              email: nomin@mail.mn
+      responses:
+        "201":
+          description: Үүссэн зохиолч
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Author"
+
+  /authors/{id}:
+    get:
+      tags: [Authors]
+      summary: Нэг зохиолч
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Олдсон зохиолч
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Author"
+        "404":
+          description: Зохиолч олдсонгүй
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /authors/{id}/books:
+    get:
+      tags: [Authors]
+      summary: Зохиолчийн номнууд
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Тухайн зохиолчийн бүх ном
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Book"
+        "404":
+          description: Зохиолч олдсонгүй
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+components:
+  schemas:
+    Book:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        title: { type: string, example: Node.js Basics }
+        price: { type: integer, example: 45000 }
+        isAvailable: { type: boolean, example: true }
+        createdAt: { type: string, format: date-time }
+        authorId: { type: integer, example: 1 }
+        author:
+          $ref: "#/components/schemas/Author"
+
+    BookInput:
+      type: object
+      required: [title, price, authorId]
+      properties:
+        title: { type: string }
+        price: { type: integer }
+        authorId: { type: integer }
+
+    BookUpdate:
+      type: object
+      properties:
+        title: { type: string }
+        price: { type: integer }
+        isAvailable: { type: boolean }
+        authorId: { type: integer }
+
+    BookList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Book"
+        meta:
+          $ref: "#/components/schemas/Meta"
+
+    Author:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        name: { type: string, example: Бат }
+        email: { type: string, format: email, example: bat@mail.mn }
+
+    AuthorInput:
+      type: object
+      required: [name, email]
+      properties:
+        name: { type: string }
+        email: { type: string, format: email }
+
+    AuthorList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Author"
+        meta:
+          $ref: "#/components/schemas/Meta"
+
+    Meta:
+      type: object
+      properties:
+        page: { type: integer, example: 2 }
+        limit: { type: integer, example: 3 }
+        total: { type: integer, example: 9 }
+        pages: { type: integer, example: 3 }
+
+    Error:
+      type: object
+      properties:
+        message: { type: string, example: Олдсонгүй }

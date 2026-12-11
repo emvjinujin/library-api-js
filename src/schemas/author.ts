@@ -1,4 +1,4 @@
-// src/schemas/author.js — Week 12 бие даалт 1
+// src/schemas/author.ts — Week 12 бие даалт 1
 import { z } from "zod";
 
 export const createAuthorSchema = z.object({
@@ -15,8 +15,17 @@ export const createAuthorSchema = z.object({
 
 export const updateAuthorSchema = createAuthorSchema.partial();
 
-export const authorListQuerySchema = z.object({
+// Зөвхөн хуудаслалт (/authors/:id/books)
+export const pageQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(50).default(10),
+  limit: z.coerce.number().int().min(1).max(50, "limit 50-аас их байж болохгүй").default(10),
+});
+
+export const authorListQuerySchema = pageQuerySchema.extend({
   q: z.string().trim().min(1, "q хоосон байна").optional(),
 });
+
+export type CreateAuthor = z.infer<typeof createAuthorSchema>;
+export type UpdateAuthor = z.infer<typeof updateAuthorSchema>;
+export type PageQuery = z.infer<typeof pageQuerySchema>;
+export type AuthorListQuery = z.infer<typeof authorListQuerySchema>;

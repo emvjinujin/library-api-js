@@ -1,3 +1,4 @@
+// prisma/seed.ts — ажиллуулах: npm run seed
 import { prisma } from "../src/db.js";
 
 try {

@@ -1,4 +1,4 @@
-// src/schemas/book.js — Week 12: номын дүрмүүд нэг газар
+// src/schemas/book.ts — Week 12: номын дүрмүүд нэг газар
 import { z } from "zod";
 
 // POST /books — body
@@ -34,12 +34,16 @@ export const listQuerySchema = z.object({
   available: z.enum(["true", "false"]).transform((v) => v === "true").optional(),
   minPrice: z.coerce.number().int().min(0).optional(),
   maxPrice: z.coerce.number().int().min(0).optional(),
-}).refine(
-  (x) => x.minPrice === undefined || x.maxPrice === undefined || x.minPrice <= x.maxPrice,
-  { message: "minPrice нь maxPrice-аас их байж болохгүй", path: ["minPrice"] }
-);
+});
+// minPrice > maxPrice шалгалтыг Week 14-д controller-т badRequest-ээр хийнэ
 
 // /:id — params
 export const idParams = z.object({
   id: z.coerce.number({ invalid_type_error: "id тоо байх ёстой" }).int().positive("id эерэг байх ёстой"),
 });
+
+// Week 13: schema-аас төрлийг автоматаар гаргана
+export type CreateBook = z.infer<typeof createBookSchema>;
+export type UpdateBook = z.infer<typeof updateBookSchema>;
+export type ListQuery = z.infer<typeof listQuerySchema>;
+export type IdParams = z.infer<typeof idParams>;

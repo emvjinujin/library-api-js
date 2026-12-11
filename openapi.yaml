@@ -68,7 +68,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/BookList"
         "400":
-          description: Query параметр буруу
+          description: Query параметр буруу эсвэл minPrice > maxPrice
           content:
             application/json:
               schema:
@@ -95,13 +95,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Book"
         "400":
-          description: title, price, authorId дутуу эсвэл буруу (Zod)
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Зохиолч олдсонгүй
+          description: title, price, authorId буруу (Zod) эсвэл authorId-тай зохиолч байхгүй (Prisma P2003)
           content:
             application/json:
               schema:
@@ -156,13 +150,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Book"
         "400":
-          description: Талбар буруу (Zod)
+          description: Талбар буруу (Zod) эсвэл зохиолч байхгүй (P2003)
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
         "404":
-          description: Олдсонгүй
+          description: Олдсонгүй (Prisma P2025)
           content:
             application/json:
               schema:
@@ -284,6 +278,27 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+    delete:
+      tags: [Authors]
+      summary: Зохиолч устгах
+      description: Номтой зохиолчийг устгахгүй (409).
+      responses:
+        "204":
+          description: Устгагдсан (хариу хоосон)
+        "404":
+          description: Зохиолч олдсонгүй (P2025)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Номтой зохиолч
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                message: Номтой зохиолчийг устгахгүй
     get:
       tags: [Authors]
       summary: Нэг зохиолч
@@ -304,27 +319,39 @@ paths:
   /authors/{id}/books:
     get:
       tags: [Authors]
-      summary: Зохиолчийн номнууд
+      summary: Зохиолчийн номнууд (хуудаслалттай)
       parameters:
         - name: id
           in: path
           required: true
           schema: { type: integer, minimum: 1 }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1, minimum: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10, minimum: 1, maximum: 50 }
       responses:
         "200":
-          description: Тухайн зохиолчийн бүх ном
+          description: Тухайн зохиолчийн номнууд
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Book"
+                $ref: "#/components/schemas/BookList"
+        "400":
+          description: id, page, limit буруу
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "404":
           description: Зохиолч олдсонгүй
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+              example:
+                message: Зохиолч олдсонгүй
 
 components:
   schemas:
